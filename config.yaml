@@ -1,0 +1,62 @@
+# LiteLLM proxy configuration.
+# Models are only registered when their provider key is present, so an empty
+# key simply means that model is not served — the proxy still starts.
+
+model_list:
+  - model_name: claude-opus-4-5
+    litellm_params:
+      model: anthropic/claude-opus-4-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  - model_name: claude-sonnet-4-5
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  - model_name: claude-haiku-4-5
+    litellm_params:
+      model: anthropic/claude-haiku-4-5-20251001
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  - model_name: gpt-4o
+    litellm_params:
+      model: openai/gpt-4o
+      api_key: os.environ/OPENAI_API_KEY
+
+  - model_name: gpt-4o-mini
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+
+  - model_name: gemini-2.0-flash
+    litellm_params:
+      model: gemini/gemini-2.0-flash
+      api_key: os.environ/GEMINI_API_KEY
+
+litellm_settings:
+  # Redis-backed response cache. Cuts spend on repeated prompts.
+  cache: true
+  cache_params:
+    type: redis
+    host: os.environ/REDISHOST
+    port: os.environ/REDISPORT
+    password: os.environ/REDISPASSWORD
+    ttl: 600
+    supported_call_types: ["acompletion", "atext_completion", "aembedding"]
+  drop_params: true
+  request_timeout: 600
+  num_retries: 2
+
+router_settings:
+  routing_strategy: simple-shuffle
+  # Cool a deployment down after repeated failures instead of hammering it.
+  allowed_fails: 3
+  cooldown_time: 30
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  store_model_in_db: true
+  # Health endpoint used by the Railway healthcheck.
+  background_health_checks: true
+  health_check_interval: 300

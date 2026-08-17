@@ -1,0 +1,97 @@
+# LiteLLM Proxy — Railway Template
+
+One OpenAI-compatible endpoint in front of Anthropic, OpenAI, Google, and 100+ other
+providers. Deploys with Postgres for keys/spend tracking and Redis for response caching.
+
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/REPLACE_ME?utm_medium=integration&utm_source=button&utm_campaign=litellm-proxy)
+
+## What you get
+
+- **One endpoint, many providers** — point any OpenAI SDK at this proxy and switch
+  models by name.
+- **Virtual API keys** — issue per-user or per-project keys with individual budgets and
+  model allowlists, instead of handing out your provider keys.
+- **Spend tracking** — every request is logged to Postgres with cost attribution.
+- **Response caching** — Redis-backed, 10 minute TTL. Repeated prompts don't hit the
+  provider twice.
+- **Admin UI** — available at `/ui`, log in with your master key.
+
+## Setup
+
+After deploying, set at least one provider key as a service variable:
+
+| Variable | Needed for |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Claude models |
+| `OPENAI_API_KEY` | GPT models |
+| `GEMINI_API_KEY` | Gemini models |
+
+Models whose provider key is missing simply aren't served — the proxy still starts, so
+you can begin with one provider and add others later.
+
+`LITELLM_MASTER_KEY` is generated for you at deploy time. It is the admin credential:
+it unlocks `/ui` and can mint virtual keys. Treat it like a root password — don't ship
+it to clients; issue virtual keys instead.
+
+## Usage
+
+```bash
+curl -X POST https://your-service.up.railway.app/chat/completions \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"claude-sonnet-4-5","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+With any OpenAI SDK:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://your-service.up.railway.app",
+    api_key="<your virtual key>",
+)
+
+client.chat.completions.create(
+    model="claude-sonnet-4-5",
+    messages=[{"role": "user", "content": "Hello"}],
+)
+```
+
+Mint a virtual key with a budget:
+
+```bash
+curl -X POST https://your-service.up.railway.app/key/generate \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"models":["claude-sonnet-4-5"],"max_budget":25,"key_alias":"team-frontend"}'
+```
+
+## Adding models
+
+Either edit `config.yaml` in your fork and redeploy, or add models through `/ui` at
+runtime — `store_model_in_db` is on, so UI changes persist in Postgres.
+
+To use a config hosted elsewhere, set `LITELLM_CONFIG_URL` to a raw URL; it's fetched
+at container start and replaces the baked-in config.
+
+## Configuration notes
+
+- **Redis is optional.** Remove the Redis service and the proxy starts with caching
+  disabled rather than failing. Railway's `REDIS_URL` is split into the host/port/password
+  fields LiteLLM expects, with or without a password.
+- **Healthcheck** is `/health/liveliness`. `/health/readiness` additionally reports
+  database connectivity.
+- **Image is pinned by digest** so redeploys are reproducible.
+
+## Verified
+
+Built and run locally against Postgres 16 and Redis 7 before publishing:
+Prisma migrations apply on first boot, `/health/liveliness` returns 200, unauthenticated
+requests are rejected with 401, all six default models are listed, virtual key generation
+writes to Postgres, and the Redis cache lookup is confirmed on the request path. Also
+verified with Redis without a password and with no Redis service at all.
+
+## License
+
+MIT

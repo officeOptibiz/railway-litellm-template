@@ -83,14 +83,22 @@ at container start and replaces the baked-in config.
 - **Healthcheck** is `/health/liveliness`. `/health/readiness` additionally reports
   database connectivity.
 - **Image is pinned by digest** so redeploys are reproducible.
+- **The proxy binds to `$PORT`** when the platform sets one, falling back to 4000.
+  Leave the service's port setting empty so Railway detects it — pinning the domain to a
+  different port than the listener returns 502 on every request.
 
 ## Verified
 
-Built and run locally against Postgres 16 and Redis 7 before publishing:
-Prisma migrations apply on first boot, `/health/liveliness` returns 200, unauthenticated
-requests are rejected with 401, all six default models are listed, virtual key generation
-writes to Postgres, and the Redis cache lookup is confirmed on the request path. Also
-verified with Redis without a password and with no Redis service at all.
+Run locally against Postgres 16 and Redis 7, then deployed on Railway before publishing.
+
+Locally: Prisma migrations apply on first boot, `/health/liveliness` returns 200,
+unauthenticated requests are rejected with 401, all six default models are listed, and
+virtual key generation writes to Postgres. Also verified with Redis without a password
+and with no Redis service at all — the proxy starts either way.
+
+On Railway: migrations apply against Railway Postgres, `/health/readiness` reports
+`db: connected`, a real completion round-trips through the proxy, and a repeated prompt
+is served from the Redis cache (1216ms uncached, 243ms cached, identical response id).
 
 ## License
 

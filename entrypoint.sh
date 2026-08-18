@@ -47,9 +47,9 @@ if [ -n "$LITELLM_CONFIG_URL" ]; then
   wget -qO /app/config.yaml "$LITELLM_CONFIG_URL"
 fi
 
-# Always listen on 4000. Railway injects its own PORT (8080), which would leave
-# the container listening on a port the template's domain does not route to.
+# Honour the platform's PORT when it sets one; fall back to LiteLLM's 4000.
+# Railway routes to the port it detects, so binding anywhere else yields 502.
 exec litellm \
   --config /app/config.yaml \
   --host 0.0.0.0 \
-  --port 4000
+  --port "${PORT:-4000}"

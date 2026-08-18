@@ -3,7 +3,7 @@
 One OpenAI-compatible endpoint in front of Anthropic, OpenAI, Google, and 100+ other
 providers. Deploys with Postgres for keys/spend tracking and Redis for response caching.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/REPLACE_ME?utm_medium=integration&utm_source=button&utm_campaign=litellm-proxy)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/litellm-proxy-1?utm_medium=integration&utm_source=button&utm_campaign=litellm-proxy)
 
 ## What you get
 

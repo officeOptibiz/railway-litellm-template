@@ -14,7 +14,7 @@ providers. Deploys with Postgres for keys/spend tracking and Redis for response 
 - **Spend tracking** — every request is logged to Postgres with cost attribution.
 - **Response caching** — Redis-backed, 10 minute TTL. Repeated prompts don't hit the
   provider twice.
-- **Admin UI** — available at `/ui`, log in with your master key.
+- **Admin UI** — a full dashboard at `/ui` for keys, usage, logs and cost.
 
 ## Setup
 
@@ -32,6 +32,29 @@ you can begin with one provider and add others later.
 `LITELLM_MASTER_KEY` is generated for you at deploy time. It is the admin credential:
 it unlocks `/ui` and can mint virtual keys. Treat it like a root password — don't ship
 it to clients; issue virtual keys instead.
+
+## Admin UI
+
+Open `/ui` on your service domain and log in with:
+
+| Field | Value |
+| --- | --- |
+| Username | `admin` |
+| Password | your `LITELLM_MASTER_KEY` |
+
+From there you can:
+
+- **Virtual Keys** — create keys scoped to specific models with their own budgets, and
+  see spend, last-active time and budget reset per key.
+- **Playground** — send test requests to any configured model without writing code.
+- **Models + Endpoints** — add or edit models at runtime; changes persist in Postgres
+  because `store_model_in_db` is enabled.
+- **Usage / Logs / Cost Optimization** — per-key and per-model spend, and a request log.
+- **Teams / Internal Users** — group keys and set budgets per team.
+- **Guardrails / Policies** — content and routing rules applied to requests.
+
+To use your own UI credentials instead of the master key, set `UI_USERNAME` and
+`UI_PASSWORD` as service variables.
 
 ## Usage
 

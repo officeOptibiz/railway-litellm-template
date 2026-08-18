@@ -110,6 +110,16 @@ at container start and replaces the baked-in config.
   Leave the service's port setting empty so Railway detects it — pinning the domain to a
   different port than the listener returns 502 on every request.
 
+## Branches
+
+The published template deploys the `stable` branch. Day-to-day changes land on `master`
+and are merged into `stable` only after a real deploy has been tested, so a push in
+progress never reaches people deploying the template.
+
+The LiteLLM image is pinned by digest, so every deploy gets the same version regardless
+of what upstream releases later. Bumping it is a deliberate step: test the new image,
+then update the digest in the `Dockerfile`.
+
 ## Verified
 
 Run locally against Postgres 16 and Redis 7, then deployed on Railway before publishing.
